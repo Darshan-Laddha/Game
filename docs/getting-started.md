@@ -37,17 +37,29 @@ export AWS_ACCESS_KEY_ID=test
 export AWS_SECRET_ACCESS_KEY=test
 export AWS_DEFAULT_REGION=us-east-1
 
-# Create DLQ first, then main queue
-aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name game-event-dlq
-aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name game-event-queue
+# Create the DLQ and the queue
+docker exec -it localstack awslocal sqs create-queue --queue-name game-event-dlq
+docker exec -it localstack awslocal sqs create-queue --queue-name game-event-queue
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
 $env:AWS_ACCESS_KEY_ID="test"; $env:AWS_SECRET_ACCESS_KEY="test"; $env:AWS_DEFAULT_REGION="us-east-1"
-aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name game-event-dlq
-aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name game-event-queue
+docker exec -it localstack awslocal sqs create-queue --queue-name game-event-dlq
+docker exec -it localstack awslocal sqs create-queue --queue-name game-event-queue
+```
+## Link the DLQ with the main queue
+Create a file sqs_attributes.json
+```bash
+{
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:us-east-1:000000000000:game-event-dlq\",\"maxReceiveCount\":\"3\"}",
+  "VisibilityTimeout": "30"
+}
+```
+Run command
+```bash
+ cat sqs_attributes.json | docker exec -i localstack awslocal sqs set-queue-attributes --queue-url http://localhost:4566/000000000000/game-event-queue --attributes file:///dev/stdin
 ```
 
 The application creates the S3 bucket `game-bucket` on startup.
