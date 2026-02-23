@@ -10,13 +10,7 @@
 
 ## Step 1 — Start LocalStack
 
-Run LocalStack with SQS and S3 enabled:
-
-```bash
-docker run --rm -d -p 4566:4566 -p 4510-4559:4510-4559 --name localstack localstack/localstack
-```
-
-Or with the default services (includes S3 and SQS):
+Run LocalStack with the default services (includes S3 and SQS):
 
 ```bash
 docker run --rm -d -p 4566:4566 --name localstack localstack/localstack
