@@ -27,8 +27,6 @@ The app expects these queues to exist in LocalStack:
 - **Main queue**: `game-event-queue`
 - **Dead letter queue**: `game-event-dlq`
 
-Using the AWS CLI pointed at LocalStack:
-
 **Linux / macOS:**
 
 ```bash
